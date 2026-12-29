@@ -1,0 +1,60 @@
+{
+  "course": {
+    "slug": "lv2",
+    "level": 2,
+    "title": "Lv.2 初阶：数组、字符串与函数"
+  },
+  "chapters": [
+    {
+      "title": "数组",
+      "lessons": [
+        {
+          "slug": "lv2-array-basic",
+          "title": "一维数组",
+          "body_md": "# 一维数组\n\n当数据不止一个、且类型相同的时候——比如一门课 30 名学生的成绩、连续 7 天的实验数据——用 30 个变量既写不完也管不过来。**数组**就是把一组同类型数据排成一列，用一个名字统一管理，每个元素靠**下标**区分。\n\n定义一维数组的写法是 `类型 数组名[长度];`，例如 `int a[5];` 表示 5 个 int 排成一列。下标从 **0** 开始，所以合法下标是 `0、1、2、3、4`，最后一个元素的下标是「长度-1」。访问元素写 `a[0]`、`a[4]`，它就和普通变量一样可以读、可以赋值。\n\n定义时可以直接给初值：`int a[5] = {80, 92, 75, 88, 60};`，也可以省略长度让编译器数：`int a[] = {80, 92, 75};`（长度为 3）。读入数据时通常先读个数 n，再用循环逐个读进数组，这样之后还能反复使用这批数据（求和、找最大、逆序输出都行）。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    int a[5] = {80, 92, 75, 88, 60};\n    cout << a[0] << ' ' << a[4] << '\\n';  // 第一个和最后一个\n    a[2] = 100;                            // 修改第三个元素\n    for (int i = 0; i < 5; i++) cout << a[i] << ' ';\n    return 0;\n}\n```\n\n## 常见坑\n\n- **下标越界**：`a[5]` 在长度为 5 的数组里不存在。C++ 不会报错拦截，读到的是垃圾值甚至让程序崩溃，是最难查的 bug 之一。循环条件写 `i < n` 而不是 `i <= n`。\n- **长度必须是常量**：初学阶段写 `int a[100];` 预留足够空间，再用 n 记录实际个数，不要写 `int n; cin >> n; int a[n];`（标准 C++ 不允许）。\n- **未初始化就使用**：`int a[5];` 里面是随机值，必须先赋值或读入再用。\n- 数组名不能整体赋值或比较，`a = b;`、`a == b;` 都不对，要逐个元素处理。",
+          "starter_code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a[5] = {80, 92, 75, 88, 60};\n    cout << a[0] << ' ' << a[4] << '\\n';\n    a[2] = 100;\n    for (int i = 0; i < 5; i++) cout << a[i] << ' ';\n    return 0;\n}\n"
+        },
+        {
+          "slug": "lv2-array-stats",
+          "title": "数组遍历与统计",
+          "body_md": "# 数组遍历与统计\n\n**遍历**就是用循环把每个元素看一遍，顺便统计。求和、求平均、找最大值/最小值、数个数，本质上都是同一个骨架：先准备好「累加器」，再循环更新它。\n\n求和、计数都从 0 开始累加。找最大值不能把初值设为 0（数据全为负数时会错），要用**第一个元素初始化**：`int mx = a[0];`，再从 i=1 开始逐个比较，`if (a[i] > mx) mx = a[i];`。最小值同理。求平均要先有总和，再除以个数；注意整数除法会截断小数，`sum / n` 在两者都是 int 时得到整数，要写 `1.0 * sum / n` 或把 sum 定义为 double，并用 `fixed << setprecision(2)` 保留两位小数。\n\n```cpp\n#include <iostream>\n#include <iomanip>\nusing namespace std;\nint main() {\n    int a[5] = {80, 92, 75, 88, 60};\n    int sum = 0, mx = a[0], pass = 0;\n    for (int i = 0; i < 5; i++) {\n        sum += a[i];\n        if (a[i] > mx) mx = a[i];\n        if (a[i] >= 60) pass++;\n    }\n    cout << \"sum=\" << sum << \" max=\" << mx << \" pass=\" << pass << '\\n';\n    cout << fixed << setprecision(2) << 1.0 * sum / 5;\n    return 0;\n}\n```\n\n## 常见坑\n\n- **最大值初值设 0**：数据全为负数时结果错误；最小值初值设 0 则全为正数时错误。一律用 `a[0]` 初始化（前提是 n>=1）。\n- **累加器忘记初始化**：`int sum;` 里是随机值，累加结果每次运行都不一样。定义时就写 `= 0`。\n- **平均数整数除法**：`395 / 5` 恰好整除看不出问题，换一组数据就少了小数。先乘 `1.0` 转成 double。\n- 边界写错：及格是 `>= 60` 不是 `> 60`。",
+          "starter_code": "#include <iostream>\n#include <iomanip>\nusing namespace std;\nint main() {\n    int a[5] = {80, 92, 75, 88, 60};\n    int sum = 0, mx = a[0], pass = 0;\n    for (int i = 0; i < 5; i++) {\n        sum += a[i];\n        if (a[i] > mx) mx = a[i];\n        if (a[i] >= 60) pass++;\n    }\n    cout << \"sum=\" << sum << \" max=\" << mx << \" pass=\" << pass << '\\n';\n    cout << fixed << setprecision(2) << 1.0 * sum / 5;\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "title": "字符串",
+      "lessons": [
+        {
+          "slug": "lv2-string-basic",
+          "title": "string 基础",
+          "body_md": "# string 基础\n\n处理文字用 `string`：长度自动管理，可直接拼接和比较。使用前要 `#include <string>`。如 `string s = \"hello\";`，或 `cin >> s;` 读入。注意 `cin >> s` 遇到**空格就停**，只能读一个不带空格的词；要读一整行（可含空格）用 `getline(cin, s);`。\n\nstring 像数组一样可以用下标访问每个字符：`s[0]` 是第一个字符，类型是 `char`。长度用 `s.size()`（或 `s.length()`，两者等价），最后一个字符是 `s[s.size() - 1]`。拼接用加号：`s + \" world\"`，也可以 `s += '!';` 在末尾追加一个字符。比较用 `==`、`!=` 直接判断两个字符串是否相同，不需要逐个字符比。遍历可用下标循环，也可用范围 for：`for (char c : s)`。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"hello\";\n    cout << s.size() << ' ' << s[0] << ' ' << s[s.size() - 1] << '\\n';\n    s += \" world\";\n    cout << s << '\\n';\n    for (char c : s) cout << c << '-';\n    return 0;\n}\n```\n\n## 常见坑\n\n- **忘记 `#include <string>`**：换个环境就可能报错，要显式包含。\n- **`cin >> s` 读不到空格**：输入 `hello world` 只会读到 `hello`。需要整行时用 getline；getline 前若刚用过 `cin >>`，先 `cin.ignore()` 吃掉残留换行。\n- **下标越界**：`s[s.size()]` 不是最后一个字符（那是结尾标记），最后一个是 `s[s.size() - 1]`；空字符串没有 `s[0]`。\n- 单引号与双引号别混：`'a'` 是字符 char，`\"a\"` 是字符串 string，拼接和赋值时类型要对。",
+          "starter_code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"hello\";\n    cout << s.size() << ' ' << s[0] << ' ' << s[s.size() - 1] << '\\n';\n    s += \" world\";\n    cout << s << '\\n';\n    for (char c : s) cout << c << '-';\n    return 0;\n}\n"
+        },
+        {
+          "slug": "lv2-string-process",
+          "title": "字符串处理",
+          "body_md": "# 字符串处理\n\n字符串处理和数组统计一样：遍历每个字符，分类、计数或改造。字符本质是编码数字，字母、数字连续排列，可直接用范围比较：大写 `c>='A' && c<='Z'`，小写 `c>='a' && c<='z'`，数字 `c>='0' && c<='9'`。大小写互转靠差值 32：小写转大写减 32，大写转小写加 32，转换前先判断是字母。\n\n**计数**：按类别累加，如统计元音个数。**改造**：新建空串 `string t;`，把符合条件的字符 `t += c;` 拼进去。**逆序与回文**：逆序是下标从 `s.size() - 1` 倒走到 0；回文（如 `abba`）比较 `s[i]` 与 `s[s.size() - 1 - i]`，有一对不等就不是。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"Hello123\";\n    int upper = 0, lower = 0, digit = 0;\n    string letters;\n    for (char c : s) {\n        if (c >= 'A' && c <= 'Z') { upper++; letters += c; }\n        else if (c >= 'a' && c <= 'z') { lower++; letters += c; }\n        else if (c >= '0' && c <= '9') digit++;\n    }\n    cout << upper << ' ' << lower << ' ' << digit << ' ' << letters;\n    return 0;\n}\n```\n\n## 常见坑\n\n- **字符≠数字**：`'5'` 的编码是 53；字符转数字用 `c - '0'`。\n- **大小写转换先判断类别**：对数字加减 32 会得到乱码。\n- **回文下标差一**：对称位置是 `s.size() - 1 - i`，漏掉 `-1` 就会越界或比错位置。\n- 逆序循环把 i 定义为 int：`s.size()` 是无符号数，i 若为无符号，减到 -1 会变成巨大正数死循环。",
+          "starter_code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"Hello123\";\n    int upper = 0, lower = 0, digit = 0;\n    string letters;\n    for (char c : s) {\n        if (c >= 'A' && c <= 'Z') { upper++; letters += c; }\n        else if (c >= 'a' && c <= 'z') { lower++; letters += c; }\n        else if (c >= '0' && c <= '9') digit++;\n    }\n    cout << upper << ' ' << lower << ' ' << digit << ' ' << letters;\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "title": "函数",
+      "lessons": [
+        {
+          "slug": "lv2-function-basic",
+          "title": "函数定义与调用",
+          "body_md": "# 函数定义与调用\n\n一段逻辑要反复用时，把它写成**函数**：规定好输入和输出，一行调用即可复用。函数定义由四部分组成：**返回类型、函数名、参数列表、函数体**，例如 `int square(int x) { return x * x; }` 表示「给我一个 int，我还你一个 int」。`return` 把结果交回调用处，并立即结束函数。\n\n调用时写函数名加实参：`int y = square(5);`，实参 5 被传给形参 x，函数算出 25 返回，赋给 y。调用可以嵌在表达式里，如 `cout << square(3) + square(4);`。如果函数不需要返回值（只负责输出或打印），返回类型写 `void`，函数体里可以不写 return，或只写 `return;` 提前结束。函数必须**先定义（或先声明）再调用**，所以通常把自定义函数写在 `main` 之前。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint square(int x) {\n    return x * x;\n}\nvoid printPass(int score) {\n    if (score >= 60) cout << \"pass\";\n    else cout << \"fail\";\n}\nint main() {\n    cout << square(5) << ' ' << square(-3) << '\\n';\n    printPass(80);\n    return 0;\n}\n```\n\n## 常见坑\n\n- **忘记 return**：声明了返回 int 却没写 return，调用处拿到的是垃圾值。每个分支都要有返回值，尤其 if/else 两边都要 return。\n- **定义在 main 之后又没声明**：编译器从上往下读，调用时还不认识这个函数会报错。把函数放 main 前面最省事。\n- **形参和实参混淆**：定义时括号里是形参（占位符），调用时传的是实参（具体值）；个数、顺序、类型要一一对应。\n- 函数名后面漏写括号：`square` 只是函数本身，`square(5)` 才是调用。void 函数不能拿去赋值：`int y = printPass(80);` 是错的。",
+          "starter_code": "#include <iostream>\nusing namespace std;\nint square(int x) {\n    return x * x;\n}\nvoid printPass(int score) {\n    if (score >= 60) cout << \"pass\";\n    else cout << \"fail\";\n}\nint main() {\n    cout << square(5) << ' ' << square(-3) << '\\n';\n    printPass(80);\n    return 0;\n}\n"
+        },
+        {
+          "slug": "lv2-function-params",
+          "title": "参数与返回值",
+          "body_md": "# 参数与返回值\n\n关键区别在**传值**还是**传引用**。默认的传值是把实参**复制**一份给形参：函数里改形参，外面的变量纹丝不动。`void addOne(int x) { x++; }` 调用后原变量不会变——这是初学者最常踩的坑。在参数类型后加 `&` 变成**引用参数**：`void addOne(int& x) { x++; }`，形参就是原变量的别名，改它等于改原变量。交换两个变量的经典函数就必须用引用：`void swapRef(int& a, int& b)`。\n\n多个参数用逗号分隔。返回值只能有一个，但可用引用参数「带出」多个结果。数组作参数写 `int sum(int a[], int n)`，函数不知道长度，**必须把 n 一起传**。\n\n```cpp\n#include <iostream>\nusing namespace std;\nvoid swapRef(int& a, int& b) {\n    int t = a; a = b; b = t;\n}\nint sumArray(int a[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\nint main() {\n    int x = 3, y = 7;\n    swapRef(x, y);\n    cout << x << ' ' << y << '\\n';\n    int a[4] = {10, 20, 30, 40};\n    cout << sumArray(a, 4);\n    return 0;\n}\n```\n\n## 常见坑\n\n- **想改原变量却用了传值**：函数里改得热火朝天，外面毫无变化。需要修改就加 `&`。\n- **引用参数传字面量**：`addOne(5)` 不行，引用必须绑定到变量，因为它要改的得是个真实的变量。\n- **数组参数忘传长度**：函数内用 `sizeof(a)` 算长度是错的（那是指针大小），长度必须作为参数传入。\n- 返回局部变量的引用：函数结束局部变量就销毁，`int& f() { int x = 1; return x; }` 返回的是悬空引用，禁止这样写；普通返回值（复制）则没问题。",
+          "starter_code": "#include <iostream>\nusing namespace std;\nvoid swapRef(int& a, int& b) {\n    int t = a; a = b; b = t;\n}\nint sumArray(int a[], int n) {\n    int s = 0;\n    for (int i = 0; i < n; i++) s += a[i];\n    return s;\n}\nint main() {\n    int x = 3, y = 7;\n    swapRef(x, y);\n    cout << x << ' ' << y << '\\n';\n    int a[4] = {10, 20, 30, 40};\n    cout << sumArray(a, 4);\n    return 0;\n}\n"
+        }
+      ]
+    }
+  ]
+}

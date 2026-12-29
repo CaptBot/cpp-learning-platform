@@ -1,0 +1,14 @@
+FROM node:20-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends g++ postgresql-client \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY apps/judge-worker/package.json ./
+RUN npm install --no-audit --no-fund
+COPY apps/judge-worker/ ./
+RUN npm run build
+# Judge work dir: writable by USER nobody, exec-allowed (overlay volume).
+# Do NOT use tmpfs for it - Compose v5.6.0 mangles tmpfs options and Docker
+# mounts tmpfs noexec by default, which makes every run fail with exit 126.
+RUN mkdir -p /app/work && chmod 777 /app/work
+USER nobody
+CMD ["node","dist/index.js"]

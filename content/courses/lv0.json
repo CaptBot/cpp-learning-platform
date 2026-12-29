@@ -1,0 +1,60 @@
+{
+  "chapters": [
+    {
+      "lessons": [
+        {
+          "body_md": "# Hello World\n大学《程序设计基础》的第一课：程序是让计算机按步骤执行的指令，C++ 程序从 main 函数开始执行。先在浏览器里跑通这段代码，再去理解它。\n\n```cpp\n#include <iostream>\nint main() {\n    std::cout << \"Hello, World!\";\n    return 0;\n}\n```\n",
+          "slug": "hello-world",
+          "starter_code": "#include <iostream>\nint main() {\n    std::cout << \"Hello, World!\";\n    return 0;\n}\n",
+          "title": "Hello World"
+        },
+        {
+          "body_md": "# 认识代码\n`#include <iostream>` 引入输入输出库；`std::cout` 把内容输出到屏幕；每条语句以分号结束。编译器只认语法，不认意图，写错一个符号就会报错，这是实验课上最常见的起点。",
+          "slug": "what-is-code",
+          "starter_code": "#include <iostream>\nint main() {\n    std::cout << \"CS101 Lab1\";\n    return 0;\n}\n",
+          "title": "认识代码"
+        }
+      ],
+      "title": "编程初体验"
+    },
+    {
+      "lessons": [
+        {
+          "body_md": "# 输入输出\n`cin >> x` 从键盘读入实验数据，`cout << x` 输出结果，`endl` 换行。做题时先看清输入格式，再决定输出格式，格式错了判题也会判错。",
+          "slug": "io",
+          "starter_code": "#include <iostream>\nint main() {\n    int x;\n    std::cin >> x;\n    std::cout << x * 2;\n    return 0;\n}\n",
+          "title": "输入与输出"
+        },
+        {
+          "body_md": "# 变量\n变量是存放数据的命名存储：先声明类型，再赋值。`int lab1 = 85;` 表示一门实验课成绩为 85 分。类型决定了它能存什么、占多大空间。",
+          "slug": "variables",
+          "starter_code": "#include <iostream>\nint main() {\n    int lab1 = 85;\n    int lab2 = 90;\n    std::cout << lab1 + lab2;\n    return 0;\n}\n",
+          "title": "变量"
+        }
+      ],
+      "title": "输入输出与变量"
+    },
+    {
+      "title": "第一个程序",
+      "lessons": [
+        {
+          "slug": "comments",
+          "title": "注释与代码规范",
+          "body_md": "# 注释与代码规范\n`//` 单行注释，`/* */` 多行注释。实验报告和课程作业都要求代码可读：关键步骤写一句注释，变量名用完整含义，不要用 a、b、tmp 敷衍了事。",
+          "starter_code": "#include <iostream>\n// Lab1: 输出课程编号\nint main() {\n    std::cout << \"CS101\";\n    return 0;\n}\n"
+        },
+        {
+          "slug": "first-program",
+          "title": "写第一个完整程序",
+          "body_md": "# 写第一个完整程序\n把输入、计算、输出连起来：读入两门实验课的成绩，输出总分。这就是大多数课程作业的骨架，之后只是把中间的计算换成更复杂的逻辑。",
+          "starter_code": "#include <iostream>\nint main() {\n    int lab1, lab2; std::cin >> lab1 >> lab2;\n    std::cout << lab1 + lab2;\n    return 0;\n}\n"
+        }
+      ]
+    }
+  ],
+  "course": {
+    "level": 0,
+    "slug": "lv0",
+    "title": "Lv.0 编程零基础"
+  }
+}

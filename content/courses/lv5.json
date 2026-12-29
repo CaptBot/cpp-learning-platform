@@ -1,0 +1,60 @@
+{
+  "course": {
+    "slug": "lv5",
+    "level": 5,
+    "title": "Lv.5 实战：综合项目"
+  },
+  "chapters": [
+    {
+      "title": "成绩管理系统",
+      "lessons": [
+        {
+          "slug": "lv5-score-design",
+          "title": "成绩管理系统设计",
+          "body_md": "# 成绩管理系统设计\n\n做综合项目先别急着写代码，先回答三个问题：**存什么、能做什么、怎么组织**。成绩管理系统的核心数据是学生：姓名、各科分数、总分。把它们打包成 `struct Student`，再用 `vector<Student>` 存全班，这就是数据模型。功能则拆成小函数：录入、排序、查询、统计，每个函数只做一件事，`main` 只负责串联流程。这样出错时能逐个函数排查，而不是在一大坨代码里找。\n\n排序是这类系统的核心操作。`sort` 配合自定义比较函数可以按总分降序排；关键是**并列时也要有确定次序**，比如总分相同按姓名字典序升序，否则每次运行结果可能不同，测试也无法判定。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nstruct Student { string name; int score; };\nint main() {\n    vector<Student> v = {{\"Alice\", 90}, {\"Bob\", 85}, {\"Carol\", 90}};\n    sort(v.begin(), v.end(), [](const Student& a, const Student& b) {\n        if (a.score != b.score) return a.score > b.score; // 分高在前\n        return a.name < b.name;                           // 并列按姓名\n    });\n    for (auto& s : v) cout << s.name << ' ' << s.score << \"\\n\";\n    return 0;\n}\n```\n\n## 常见坑\n- 比较函数写成 `a.score >= b.score`：`sort` 要求严格弱序，用 `>=` 可能导致未定义行为甚至崩溃，只能用 `>` 或 `<`。\n- 把数据和显示混在一起：先算好、排好，再统一输出，逻辑更清晰。\n- 姓名可能重复：真实系统要用学号作唯一标识，姓名只负责显示。\n",
+          "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nstruct Student { string name; int score; };\nint main() {\n    vector<Student> v = {{\"Alice\", 90}, {\"Bob\", 85}, {\"Carol\", 90}};\n    sort(v.begin(), v.end(), [](const Student& a, const Student& b) {\n        if (a.score != b.score) return a.score > b.score;\n        return a.name < b.name;\n    });\n    for (auto& s : v) cout << s.name << ' ' << s.score << \"\\n\";\n    return 0;\n}\n"
+        },
+        {
+          "slug": "lv5-score-stats",
+          "title": "成绩统计实现",
+          "body_md": "# 成绩统计实现\n\n统计功能本质是**遍历一遍、累积结果**：求和算平均、打擂台求最高最低分、按区间计数得等级分布。一次遍历可以同时完成多项统计，效率高也不易漏。平均分务必用 `double` 计算：`sum` 是整数时写 `(double)sum / n`，并用 `fixed << setprecision(2)` 规定保留两位小数，输出才稳定可判。\n\n等级分布用计数数组：先判断分数落入哪个区间，再让对应计数器加一。区间边界要想清楚：90 分是 A 还是 B？通常约定 `>=90` 为 A、`>=80` 为 B，依次类推，60 分及格、59 分不及格。写成 `if-else if` 链时从高到低判断，顺序不能乱。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> s = {95, 82, 76, 64, 59, 90};\n    long long sum = 0; int mx = s[0], mn = s[0];\n    int cnt[5] = {0}; // A B C D F\n    for (int x : s) {\n        sum += x; mx = max(mx, x); mn = min(mn, x);\n        if (x >= 90) cnt[0]++; else if (x >= 80) cnt[1]++;\n        else if (x >= 70) cnt[2]++; else if (x >= 60) cnt[3]++;\n        else cnt[4]++;\n    }\n    cout << fixed << setprecision(2) << (double)sum / s.size() << \"\\n\";\n    cout << mx << ' ' << mn << \"\\n\";\n    for (int i = 0; i < 5; i++) cout << cnt[i] << (i == 4 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n## 常见坑\n- 整数除法截断：`sum / n` 两个整数相除会丢小数，平均分永远是整数。\n- 最高分初值设 0、最低分设 0：全是负数或最低分不为 0 时出错，应以第一个元素初始化，或用极大/极小值。\n- `n` 为 0 时除零：真实系统要先判空，本课题目保证至少一条数据。\n",
+          "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> s = {95, 82, 76, 64, 59, 90};\n    long long sum = 0; int mx = s[0], mn = s[0];\n    int cnt[5] = {0};\n    for (int x : s) {\n        sum += x; mx = max(mx, x); mn = min(mn, x);\n        if (x >= 90) cnt[0]++; else if (x >= 80) cnt[1]++;\n        else if (x >= 70) cnt[2]++; else if (x >= 60) cnt[3]++;\n        else cnt[4]++;\n    }\n    cout << fixed << setprecision(2) << (double)sum / s.size() << \"\\n\";\n    cout << mx << ' ' << mn << \"\\n\";\n    for (int i = 0; i < 5; i++) cout << cnt[i] << (i == 4 ? '\\n' : ' ');\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "title": "数据管理实战",
+      "lessons": [
+        {
+          "slug": "lv5-contacts",
+          "title": "通讯录 / 图书管理",
+          "body_md": "# 通讯录 / 图书管理\n\n通讯录和图书管理是同一种模式：**一组记录 + 增删查改**。每条记录是一个结构体（姓名+电话、书名+库存），全部记录放在 `vector` 里。查询就是线性扫描：逐个比较关键字，找到就返回，扫完没找到要明确输出“未找到”，不能什么都不输出让用户猜。数据量大时可用 `map<string, ...>` 以关键字为键，查询更快；但要保留录入顺序或允许重名时，`vector` 更合适。\n\n图书借阅多了一层**状态变化**：借出时先查库存，大于 0 才能借并把库存减一；库存为 0 或书不存在都要拒绝。同一个操作重复执行，结果会随状态改变，这正是管理系统的特点——每次操作都要基于当前状态判断，不能只看输入本身。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nstruct Book { string title; int stock; };\nint main() {\n    vector<Book> books = {{\"CppPrimer\", 2}, {\"Algorithms\", 1}};\n    vector<string> want = {\"CppPrimer\", \"CppPrimer\", \"CppPrimer\", \"Java\"};\n    for (string t : want) {\n        bool ok = false;\n        for (auto& b : books)\n            if (b.title == t && b.stock > 0) { b.stock--; ok = true; break; }\n        cout << (ok ? \"OK\" : \"NO\") << \"\\n\";\n    }\n    return 0;\n}\n```\n\n## 常见坑\n- 找到后忘记 `break`：重名记录会被重复处理，库存可能被扣多次。\n- 修改的是副本：遍历时写 `for (Book b : books)` 改的是拷贝，要用引用 `Book&`。\n- 查询不到就崩溃或乱输出：先想好“未找到”的输出约定，再写代码。\n",
+          "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nstruct Book { string title; int stock; };\nint main() {\n    vector<Book> books = {{\"CppPrimer\", 2}, {\"Algorithms\", 1}};\n    vector<string> want = {\"CppPrimer\", \"CppPrimer\", \"CppPrimer\", \"Java\"};\n    for (string t : want) {\n        bool ok = false;\n        for (auto& b : books)\n            if (b.title == t && b.stock > 0) { b.stock--; ok = true; break; }\n        cout << (ok ? \"OK\" : \"NO\") << \"\\n\";\n    }\n    return 0;\n}\n"
+        },
+        {
+          "slug": "lv5-file",
+          "title": "文件读写概念与数据持久化思路",
+          "body_md": "# 文件读写概念与数据持久化思路\n\n程序一退出，内存里的数据就没了。**持久化**就是把数据写到文件里，下次启动再读回来。C++ 用 `fstream` 做文件读写：`ofstream` 写、`ifstream` 读，用法和 `cout`/`cin` 几乎一样，只是多一步打开文件。真实项目里保存成绩大致是：打开 `ofstream fout(\"data.txt\")`，逐条 `fout << name << ',' << score << \"\\n\"`；读取时逐行读入再解析。\n\n关键概念是**序列化**：把结构体变成一串可保存的文本（或字节），读回来时再**反序列化**还原。选格式时要约定分隔符，比如逗号分隔的 CSV：一行一条记录，`Alice,90`。解析时用 `find(',')` 找分隔位置，`substr` 切出字段，`stoi` 把数字字符串转回整数。格式一旦定下，写和读必须严格对称，否则数据就对不上。\n\n下面的示例不碰真实文件，而是演示把记录序列化成字符串再解析回来——这正是文件读写的核心逻辑，换成文件流只是把字符串换成文件。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    string line = \"Alice,90\";            // 模拟从文件读到的一行\n    int pos = line.find(',');\n    string name = line.substr(0, pos);\n    int score = stoi(line.substr(pos + 1));\n    cout << name << ' ' << score << \"\\n\";\n    cout << name << ',' << score << \"\\n\"; // 序列化回去，应与原行一致\n    return 0;\n}\n```\n\n## 常见坑\n- 文件没打开成功还继续读写：打开后应检查 `if (!fout)` 并报错。\n- 字段里本身含分隔符（如姓名带逗号）：简单 CSV 会解析错位，真实系统要转义或换格式。\n- 读写格式不对称：写的时候多一个空格，读的时候就可能解析失败，格式要先定死。\n",
+          "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    string line = \"Alice,90\";\n    int pos = line.find(',');\n    string name = line.substr(0, pos);\n    int score = stoi(line.substr(pos + 1));\n    cout << name << ' ' << score << \"\\n\";\n    cout << name << ',' << score << \"\\n\";\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "title": "综合提升",
+      "lessons": [
+        {
+          "slug": "lv5-exam",
+          "title": "模拟考试综合题讲解",
+          "body_md": "# 模拟考试综合题讲解\n\n综合题的难点不在单个知识点，而在**把需求拆成步骤**。以“多科成绩排名”为例，先读题圈出四件事：输入格式（几名学生、每人几科）、计算规则（总分怎么算）、排序规则（按总分降序、并列怎么办）、输出格式（每行什么样）。然后按“读入 → 计算 → 排序 → 输出”四段写代码，每段写完心里默测一遍。\n\n多科成绩适合在结构体里存数组或三个字段，读入时顺手算总分存好，排序时只比较总分，不必反复相加。并列规则题目没说时也要自己定一个确定的，比如姓名升序，避免结果飘忽。浮点输出要看清保留几位，用 `fixed << setprecision(k)` 锁定。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nstruct Stu { string name; int total; };\nint main() {\n    vector<Stu> v;\n    vector<array<int,3>> raw = {{90, 85, 88}, {92, 80, 91}, {88, 88, 87}};\n    vector<string> names = {\"Alice\", \"Bob\", \"Carol\"};\n    for (int i = 0; i < 3; i++)\n        v.push_back({names[i], raw[i][0] + raw[i][1] + raw[i][2]});\n    sort(v.begin(), v.end(), [](const Stu& a, const Stu& b) {\n        if (a.total != b.total) return a.total > b.total;\n        return a.name < b.name;\n    });\n    for (auto& s : v) cout << s.name << ' ' << s.total << \"\\n\";\n    return 0;\n}\n```\n\n## 常见坑\n- 没看清并列规则就交卷：并列次序不同会被判错，先找题面约定。\n- 样例对了就以为对了：自己再测 `n=1`、全同分、最低分 0、满分 100 等边界。\n- 输入输出混杂提示语：判题只看标准输出，不要输出“请输入”之类的话。\n",
+          "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nstruct Stu { string name; int total; };\nint main() {\n    vector<Stu> v;\n    vector<array<int,3>> raw = {{90, 85, 88}, {92, 80, 91}, {88, 88, 87}};\n    vector<string> names = {\"Alice\", \"Bob\", \"Carol\"};\n    for (int i = 0; i < 3; i++)\n        v.push_back({names[i], raw[i][0] + raw[i][1] + raw[i][2]});\n    sort(v.begin(), v.end(), [](const Stu& a, const Stu& b) {\n        if (a.total != b.total) return a.total > b.total;\n        return a.name < b.name;\n    });\n    for (auto& s : v) cout << s.name << ' ' << s.total << \"\\n\";\n    return 0;\n}\n"
+        },
+        {
+          "slug": "lv5-debug",
+          "title": "代码规范与调试技巧",
+          "body_md": "# 代码规范与调试技巧\n\n代码写得规范，调试就省一半力气：变量名表意（`totalScore` 而不是 `x1`）、缩进统一、一个函数只做一件事、关键判断处写注释说明为什么。综合项目里最常见的 bug 就那么几类：循环边界差一（`< n` 写成 `<= n` 越界）、整数除法丢小数、比较函数用 `>=`、忘记初始化计数器、修改了副本而不是原数据。写代码时对着这张清单自查，能挡住大半。\n\n调试的方法是**缩小范围**：先用最小输入复现问题，再在可疑位置打印中间变量（或用断点单步），确认每一步的实际值和预期是否一致。改 bug 时一次只改一处，改完立刻用原输入验证，再补测边界。不要凭感觉乱改多处，那样即使“好了”也不知道为什么。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> a = {5, 2, 8, 2, 9};\n    sort(a.begin(), a.end());            // 默认升序\n    for (int i = 0; i < (int)a.size(); i++)\n        cout << a[i] << (i + 1 == (int)a.size() ? '\\n' : ' ');\n    int cnt2 = 0;\n    for (int x : a) if (x == 2) cnt2++;  // 计数器先初始化\n    cout << \"count of 2: \" << cnt2 << \"\\n\";\n    return 0;\n}\n```\n\n## 常见坑\n- 用 `<= a.size()` 遍历：最后一个下标是 `size()-1`，越界读到垃圾值。\n- 调试输出忘记删：提交前删掉所有临时 `cout`，否则输出对不上。\n- 只测样例：边界（空、单个、最大值、并列）往往才是 bug 藏身处。\n",
+          "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> a = {5, 2, 8, 2, 9};\n    sort(a.begin(), a.end());\n    for (int i = 0; i < (int)a.size(); i++)\n        cout << a[i] << (i + 1 == (int)a.size() ? '\\n' : ' ');\n    int cnt2 = 0;\n    for (int x : a) if (x == 2) cnt2++;\n    cout << \"count of 2: \" << cnt2 << \"\\n\";\n    return 0;\n}\n"
+        }
+      ]
+    }
+  ]
+}

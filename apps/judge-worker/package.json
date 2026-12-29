@@ -1,0 +1,1 @@
+{"dependencies":{"pg":"^8.13.0"},"devDependencies":{"@types/node":"^22.0.0","@types/pg":"^8.11.0","typescript":"^5.6.0"},"main":"dist/index.js","name":"judge-worker","private":true,"scripts":{"build":"tsc -p tsconfig.json","start":"node dist/index.js","test:local":"node dist/test-local.js"},"version":"0.1.0"}

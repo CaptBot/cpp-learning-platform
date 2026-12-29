@@ -1,0 +1,60 @@
+{
+ "course": {
+  "slug": "lv3",
+  "level": 3,
+  "title": "Lv.3 中等：结构体、STL 与算法基础"
+ },
+ "chapters": [
+  {
+   "title": "结构体与类入门",
+   "lessons": [
+    {
+     "slug": "lv3-struct",
+     "title": "struct 结构体",
+     "body_md": "# struct 结构体\n当一组数据总是一起出现时，把它们打包成一个自定义类型，就是结构体。例如一名学生同时有姓名和分数，用两个平行数组容易错位，用 `struct Student { string name; int score; };` 后，一个变量就代表一名学生。定义结构体只是声明一种新类型，本身不占内存；声明变量 `Student s;` 后，用点号访问成员：`s.name = \"Tom\"; s.score = 90;`。也可以在声明时用大括号初始化：`Student s = {\"Tom\", 90};`，成员顺序必须与定义一致。结构体变量可以整体赋值、放进数组或 vector，排序时也能把姓名和分数一起搬动，不会拆散。成员还可以是另一个结构体，例如学生里嵌一个表示生日的结构体，访问时连续写点号即可。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nstruct Student { string name; int score; };\nint main() {\n    vector<Student> v = {{\"Tom\", 90}, {\"Amy\", 95}};\n    for (auto &s : v) cout << s.name << ' ' << s.score << '\\n';\n    return 0;\n}\n```\n\n## 常见坑\n- 定义结构体的大括号后必须加分号 `};`，漏写会报一串看不懂的错误。\n- 成员访问用点号 `.`，不要写成箭头；箭头是指针用的。\n- 未初始化的成员值不确定，声明后先赋值再使用。\n- 比较两个结构体不能直接用 `==`，要逐个成员比较。",
+     "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nstruct Student { string name; int score; };\nint main() {\n    Student s = {\"Tom\", 90};\n    cout << s.name << ' ' << s.score << endl;\n    return 0;\n}\n"
+    },
+    {
+     "slug": "lv3-class",
+     "title": "class 与对象",
+     "body_md": "# class 与对象\n类（class）是结构体的升级版：它把数据和操作数据的函数绑在一起。由类创建出的变量叫对象。例如一个计数器类，内部保存计数 `cnt`，对外提供 `inc()` 增加、`get()` 读取。默认情况下 class 的成员是私有的（private），外部不能直接访问，这叫封装：内部数据只能通过类提供的接口修改，能避免被随意改坏。需要外部使用的成员写在 `public:` 之后。构造函数是与类同名、没有返回值的特殊函数，创建对象时自动调用，常用来给成员赋初值，如 `Counter c(10);` 表示从 10 开始计数。成员函数里可以直接使用本对象的成员变量。struct 与 class 的唯一区别是默认访问权限：struct 默认 public，class 默认 private。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nclass Counter {\nprivate:\n    int cnt;\npublic:\n    Counter(int start = 0) : cnt(start) {}\n    void inc() { cnt++; }\n    int get() const { return cnt; }\n};\nint main() {\n    Counter c(10);\n    c.inc(); c.inc();\n    cout << c.get() << '\\n'; // 12\n    return 0;\n}\n```\n\n## 常见坑\n- 忘记写 `public:`，成员默认私有，外部调用会编译报错。\n- 构造函数不要写返回值，连 `void` 也不能写。\n- 在类外定义成员函数要写 `类名::函数名`。\n- 只读成员函数可加 `const`，表示不修改对象。",
+     "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nclass Rectangle {\nprivate:\n    int w, h;\npublic:\n    Rectangle(int w_, int h_) : w(w_), h(h_) {}\n    int area() const { return w * h; }\n};\nint main() {\n    Rectangle r(3, 4);\n    cout << r.area() << endl;\n    return 0;\n}\n"
+    }
+   ]
+  },
+  {
+   "title": "STL 容器",
+   "lessons": [
+    {
+     "slug": "lv3-vector",
+     "title": "vector 动态数组",
+     "body_md": "# vector 动态数组\n普通数组长度在定义时就固定，`vector` 则是可以动态变长的数组，头文件是 `<vector>`（用万能头也可）。声明 `vector<int> v;` 得到空容器，`v.push_back(x)` 把元素加到末尾，`v.size()` 返回当前元素个数，`v[i]` 按下标访问（从 0 开始），`v.pop_back()` 删除最后一个。也可以预先指定大小和初值：`vector<int> v(n, 0);` 表示 n 个 0。遍历常用范围 for：`for (int x : v)` 依次取每个元素；若要修改元素，写 `for (int &x : v)` 用引用。vector 内部会自动扩容，push_back 的平均代价很低，刷题时凡是“个数不确定”的数据都优先用它。排序可直接 `sort(v.begin(), v.end());`，begin/end 表示首尾迭代器。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> v;\n    for (int i = 1; i <= 5; i++) v.push_back(i * i);\n    cout << v.size() << '\\n';       // 5\n    for (int x : v) cout << x << ' '; // 1 4 9 16 25\n    return 0;\n}\n```\n\n## 常见坑\n- 下标越界：`v[v.size()]` 不存在，合法下标是 0 到 size()-1。\n- 对空 vector 调用 `v.back()` 或 `pop_back()` 是未定义行为。\n- `v.size()` 是无符号类型，与 int 比较时注意类型警告，可转 `(int)v.size()`。\n- 范围 for 里不用引用就改不了原元素，拿到的是副本。",
+     "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 2, 8, 1};\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << ' ';\n    cout << endl;\n    return 0;\n}\n"
+    },
+    {
+     "slug": "lv3-map-set",
+     "title": "map 与 set",
+     "body_md": "# map 与 set\n`map` 是键值对容器，像一本字典：`map<string,int> mp;` 后用 `mp[\"apple\"]++` 就能统计单词出现次数。访问不存在的键会自动创建并赋默认值 0，这让计数写法非常简洁。`mp.count(key)` 或 `mp.find(key)` 可判断键是否存在。map 内部按键自动升序排列，遍历 `for (auto &p : mp)` 时 `p.first` 是键、`p.second` 是值，输出顺序完全确定。`set` 只存键、不存值，且元素不重复、自动升序：`set<int> s; s.insert(x);` 后重复插入无效，`s.count(x)` 判断是否存在。需要去重加排序时 set 一步到位；只需判重、不关心顺序可用 unordered 版本，速度更快但输出顺序不确定，题目要求有序输出时必须用 map/set。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    map<string,int> mp;\n    for (string w : {\"banana\", \"apple\", \"banana\"}) mp[w]++;\n    for (auto &p : mp) cout << p.first << ' ' << p.second << '\\n';\n    // apple 1 / banana 2，按键升序\n    set<int> s = {3, 1, 3, 2};\n    for (int x : s) cout << x << ' '; // 1 2 3\n    return 0;\n}\n```\n\n## 常见坑\n- 用 `mp[key]` 查询不存在的键会把它插入进去，只想查询请用 count/find。\n- set 不能用下标 `s[i]` 访问，只能遍历或用 find。\n- map 的键必须可比较，自定义结构体作键需定义小于运算符。\n- 遍历时修改容器结构（插入/删除）容易使迭代器失效。",
+     "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    map<string,int> mp;\n    mp[\"banana\"]++; mp[\"apple\"]++; mp[\"banana\"]++;\n    for (auto &p : mp) cout << p.first << ' ' << p.second << endl;\n    return 0;\n}\n"
+    }
+   ]
+  },
+  {
+   "title": "递归与排序查找",
+   "lessons": [
+    {
+     "slug": "lv3-recursion",
+     "title": "递归",
+     "body_md": "# 递归\n递归是函数调用自身来解决更小的同类问题。每个递归函数必须有两部分：基准情形（base case），问题小到可直接回答时返回，不再调用自己；递归情形，把问题缩小一格后调用自身，再用子问题的结果拼出答案。例如阶乘 `fact(n) = n * fact(n-1)`，且 `fact(0) = 1`。执行时每次调用都会在调用栈上压一层，保存自己的参数和返回位置，子调用返回后逐层算回去。写递归先想清楚：最小情况是什么、每一步如何变小、子结果如何合并。斐波那契的朴素递归会重复计算很多子问题，n 稍大就很慢，可用记忆化（把算过的结果存进数组）优化。递归深度过大（如十万层）会爆栈，这类问题应改用循环。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nlong long fact(int n) {\n    if (n == 0) return 1;          // 基准情形\n    return n * fact(n - 1);        // 缩小问题\n}\nint main() {\n    cout << fact(5) << '\\n'; // 120\n    return 0;\n}\n```\n\n## 常见坑\n- 漏写或写错基准情形，函数无限调用自己直到爆栈崩溃。\n- 递归参数没有向基准情形靠近，例如写成 `fact(n)` 原地打转。\n- 忘记 `return` 子调用的结果，函数返回随机值。\n- 阶乘、斐波那契增长很快，结果要用 `long long` 防溢出。",
+     "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nlong long fib(int n) {\n    if (n < 2) return n;\n    return fib(n - 1) + fib(n - 2);\n}\nint main() {\n    cout << fib(10) << endl;\n    return 0;\n}\n"
+    },
+    {
+     "slug": "lv3-sort-search",
+     "title": "排序与二分查找",
+     "body_md": "# 排序与二分查找\n排序把数据按大小排好，是很多算法的前提。C++ 的 `sort` 在 `<algorithm>` 里，`sort(v.begin(), v.end())` 默认升序，复杂度 O(n log n)。需要自定义规则时传入比较函数：例如学生按分数降序、分数相同按姓名升序，比较函数返回“a 是否应排在 b 前面”。注意比较函数必须满足严格弱序，相等时返回 false，不能写 `<=`。数据有序后就能二分查找：维护区间 [l, r]，每次取中点 mid 与目标比较，目标更小就丢掉右半边，更大丢掉左半边，区间每次减半，复杂度 O(log n)。标准库也有现成的 `binary_search`、`lower_bound`（第一个大于等于目标的位置）。手写二分最容易错在边界，写之前先定好区间是闭区间还是半开区间，全程保持一致。\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 1, 4, 2, 3};\n    sort(v.begin(), v.end());            // 1 2 3 4 5\n    int target = 4, l = 0, r = (int)v.size() - 1, ans = -1;\n    while (l <= r) {\n        int mid = l + (r - l) / 2;\n        if (v[mid] == target) { ans = mid; break; }\n        else if (v[mid] < target) l = mid + 1;\n        else r = mid - 1;\n    }\n    cout << ans << '\\n'; // 3\n    return 0;\n}\n```\n\n## 常见坑\n- 对未排序的数据做二分查找，结果毫无意义。\n- mid 写成 `(l + r) / 2` 在大下标时可能溢出，用 `l + (r - l) / 2`。\n- 更新边界时忘记 +1/-1，区间不缩小导致死循环。\n- 自定义比较函数写 `<=` 会破坏排序规则，可能崩溃。",
+     "starter_code": "#include <bits/stdc++.h>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 1, 4, 2, 3};\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << ' ';\n    cout << endl;\n    cout << (binary_search(v.begin(), v.end(), 4) ? \"found\" : \"not found\") << endl;\n    return 0;\n}\n"
+    }
+   ]
+  }
+ ]
+}

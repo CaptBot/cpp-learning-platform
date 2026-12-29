@@ -1,0 +1,16 @@
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY apps/api/package.json ./
+RUN npm install --no-audit --no-fund
+COPY apps/api/ ./
+COPY content/ ./content/
+RUN npm run build
+FROM node:20-alpine
+WORKDIR /app
+COPY --from=build /app/package.json ./
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/content ./content
+COPY --from=build /app/node_modules ./node_modules
+USER node
+EXPOSE 3000
+CMD ["node","dist/main.js"]
